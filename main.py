@@ -19,6 +19,7 @@ app.add_middleware(
     allow_credentials=False,
     allow_methods=["GET", "POST", "OPTIONS"],
     allow_headers=["*"],
+    expose_headers=["Retry-After"],
 )
 
 # ---------- Fixed order catalog (IDs 1..T) ----------
@@ -82,6 +83,7 @@ async def rate_limit_middleware(request: Request, call_next):
             headers={
                 "Retry-After": str(retry_after),
                 "Access-Control-Allow-Origin": "*",
+                "Access-Control-Expose-Headers": "Retry-After",
             },
         )
     return await call_next(request)
