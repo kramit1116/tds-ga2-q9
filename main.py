@@ -70,13 +70,19 @@ def check_rate_limit(client_id: str):
 
 @app.middleware("http")
 async def rate_limit_middleware(request: Request, call_next):
+    if request.method == "OPTIONS":
+        return await call_next(request)
+
     client_id = request.headers.get("X-Client-Id", "anonymous")
     allowed, retry_after = check_rate_limit(client_id)
     if not allowed:
         return JSONResponse(
             status_code=429,
             content={"error": "rate limit exceeded"},
-            headers={"Retry-After": str(retry_after)},
+            headers={
+                "Retry-After": str(retry_after),
+                "Access-Control-Allow-Origin": "*",
+            },
         )
     return await call_next(request)
 
